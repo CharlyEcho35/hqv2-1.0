@@ -7596,7 +7596,7 @@ function vDestin(){if(!V.dd||!V.dd.length)V.dd=sh([0,1,2,3,4,5,6,7,8,9,10,11]);c
 function vEtat(h){const SS=S;try{if(!S||!S.h||!S.h.includes(h))return;const o=S.ord,i=S.oi;S.ord=[{t:"h",n:h}];S.oi=0;try{esGo()}finally{S.ord=o;S.oi=i}$("pop").style.zIndex=60;if(LPP)$("pb").insertAdjacentHTML("beforeend","<p>"+B("↩ Retour",()=>mp(LPP[1],LPP[0]))+"</p>")}catch(e){}}
 window.vEtat=vEtat;
 function etatH(){let b=P("<b>② États</b> : chaque héros résout ses cartes « État » (début de Phase de Voyage).");try{if(S&&S.h&&S.h.length&&typeof esHas=="function"){const L=S.h.filter(h=>esHas(h));b+=L.length?"<p>"+L.map(h=>B("🩹 États de "+h,()=>{vEtat(h);return ""})).join(" ")+"</p>":P("<small>Aucun héros n’a de carte « État » à résoudre.</small>")}}catch(e){}return b}
-function cbk(m,o){o=o||{};CB={after:o.after||null,tn:0,mon:{}};const dec=[R2(),R2(),R2()].map(r=>DEC[r]);
+function cbk0(m,o){o=o||{};CB={after:o.after||null,tn:0,mon:{}};const dec=[R2(),R2(),R2()].map(r=>DEC[r]);
 const mat=o.mon?"":Array.from({length:m||1},()=>vMat()).join("");if(o.mon)CB.mon["Monstres"]=1;
 const pl=d6()+d6()+d6()+d6();
 return "<div style='"+BS+";border-style:solid;border-width:2px'><h3 style='margin:0 0 4px'>⚔ Mode Combat</h3>"
@@ -7606,15 +7606,36 @@ return "<div style='"+BS+";border-style:solid;border-width:2px'><h3 style='margi
 +P("<b>Décor</b> : "+dec.join(", ")+".")
 +P("Si vous avez des Chevaux, placez <b>1 figurine de Cheval par Cheval</b> : ils ne servent que de décor et d’obstacles.")
 +"<details open><summary><b>Zone de Combat : Table de Répartition</b></summary><img src=\""+VCB+"\" style='width:100%;max-width:520px;display:block;margin:6px auto' alt='Table de Répartition du Mode Combat'></details>"
-+"<p>"+B("▶ Début du tour des héros",()=>vCbTurn(),"pri")+"</p>"
++"<p>"+B("▶ Commencer le tour 1",()=>cbStart(),"pri")+"</p>"
 +P("Le mobilier de la Zone de Combat ne sert que de décor et d’obstacles : il ne peut pas être fouillé. Seuls les Marqueurs Cadavre peuvent être fouillés, même si des Monstres sont en jeu.")
 +regH()
 +"<p>"+B("✔ Tous les Monstres sont vaincus",()=>cbEnd())+"</p></div>"}
-function vCbTurn(){if(!CB)CB={after:null,tn:0,mon:{}};CB.tn=(CB.tn||0)+1;const a=vDestin();const hs=(V.hs&&V.hs.length?V.hs:Array.from({length:Math.max(1,V.h||1)},(x,i)=>"Héros "+(i+1)));const mons=Object.keys(CB.mon||{});
-const ord=sh([...hs.map(n=>({t:"h",n})),...(mons.length?mons:["Monstres"]).map(n=>({t:"m",n}))]);
-let h="<ol>"+ord.map(e=>"<li>"+(e.t=="h"?hImg(e.n,36):"")+lab(e)+(e.t=="h"&&typeof esHas=="function"&&S&&S.es&&esHas(e.n)?" "+B("🩹 États",()=>{vEtat(e.n);return ""}):"")+"</li>").join("")+"</ol>";
-if(a)h+="<hr>"+P("<b>Évènement de Combat !</b>")+cbEv();
-const back=LPP;if(back)h+="<p>"+B("↩ Retour au combat",()=>mp(back[1],back[0]))+"</p>";mp(h,"Tour "+CB.tn+" · ordre de jeu")}
+function cbk(m,o){const h=cbk0(m,o);if(CB){CB.setup=h;CB.pion=0;CB.tn=1;if(o&&o.mon){let en=null;try{const g=V.rn&&REG[V.rn];en=g?g[1][4]:null;if(!en){const k=kfMon();en=k?k.sl[4]:null}}catch(e){}if(en&&MON[en]){delete CB.mon["Monstres"];CB.mon[en]=1}}}try{setTimeout(()=>{try{vR()}catch(e){}},0)}catch(e){}return h}
+function cbOrd(){const hs=(V.hs&&V.hs.length?V.hs:Array.from({length:Math.max(1,V.h||1)},(x,i)=>"Héros "+(i+1)));const mons=Object.keys(CB.mon||{}).filter(k=>CB.mon[k]);return sh([...hs.map(n=>({t:"h",n})),...(mons.length?mons:["Monstres"]).map(n=>({t:"m",n})),...(S&&S.mer&&S.mer.length?[{t:"a",n:"Alliés"}]:[])])}
+function cbStart(){if(!CB)return;CB.ord=cbOrd();CB.oi=0;CB.last="";CB.edit=0;cbP()}
+function cbComp(n){const m=MON[n];if(!m||!m.rows){CB.last=P("Carte du Monstre non transcrite : consultez-la dans votre boîte.");cbP();return}const r=d6(),w=m.rows.find(x=>{const a=x[0].split("-").map(Number);return r>=a[0]&&r<=(a[1]||a[0])})||m.rows[0];CB.last="<div style='border-top:1px solid #8886;margin-top:6px;padding-top:6px'><b>"+n+"</b> · 🎲 Dé : <b>"+r+"</b><br><b>"+w[0]+" :</b> "+w[1]+(m.spe?"<br><small>"+m.spe+"</small>":"")+"</div>";cbP()}
+function cbNext(){CB.oi++;CB.last="";cbP()}
+function cbMv(i,d){const j=i+d;if(!CB.ord||i<CB.oi||j<CB.oi||j>=CB.ord.length)return;[CB.ord[i],CB.ord[j]]=[CB.ord[j],CB.ord[i]];cbP()}
+window.cbTg=(n,on)=>{if(CB&&CB.mon){CB.mon[n]=on?1:0;if(!on&&CB.ord){const cur=CB.ord[CB.oi];CB.ord=CB.ord.filter((e,i)=>i<CB.oi||!(e.t=="m"&&e.n==n));CB.oi=Math.min(CB.oi,CB.ord.length)}cbP()}};
+function cbEndT(){if(!CB)return;const a=vDestin();CB.ord=null;CB.oi=0;CB.tn=(CB.tn||1)+1;CB.edit=0;let ev;if(a){CB.pion=(CB.pion||0)+1;ev=P("<b>Piste Évènement : le Marqueur avance (case "+CB.pion+").</b>")+cbEv()}else ev=P("Piste Évènement : le Marqueur <b>n’avance pas</b> ce tour-ci.");if(!CB){mp(ev,"Évènement de Combat");return}CB.last=ev;cbP()}
+function cbP(){if(!CB)return;const tn=CB.tn||1,pion=CB.pion||0;let h="<p style='margin:0'><b>Tour "+tn+"</b> · Piste Évènement de Combat : case <b>"+pion+"</b></p>";
+if(CB.last&&!CB.ord)h+=CB.last;
+if(!CB.ord)h+="<p>"+B("▶ Commencer le tour "+tn,()=>cbStart(),"pri")+"</p>";
+else{h+="<p style='margin:4px 0'><small>Ordre : "+CB.ord.map((e,i)=>i==CB.oi?"<b>"+lab(e)+"</b>":i<CB.oi?"<s>"+lab(e)+"</s>":lab(e)).join(" → ")+"</small></p>";
+if(CB.oi<CB.ord.length){const x=CB.ord[CB.oi];h+="<h3 style='margin:8px 0 4px'>À "+lab(x)+" de jouer</h3>";
+if(x.t=="h"){h+="<p>"+hImg(x.n,36)+(typeof esHas=="function"&&S&&S.es&&esHas(x.n)?" "+B("🩹 États",()=>{vEtat(x.n);return ""}):"")+"</p>"}
+else if(x.t=="m"){const m=MON[x.n];if(m&&m.img){h+="<p><img src='"+m.img+"' alt='' onclick='zoomI(this.src)' style='height:120px;float:left;margin:0 10px 4px 0;border-radius:6px;cursor:zoom-in'><small>"+dcs(m)+"</small></p><p style='clear:both'>"+B("🎲 Comportement",()=>cbComp(x.n))+"</p>"}else h+=P("Monstre de <b>Type E</b> (ou Monstres sans carte transcrite) : consultez leur carte pour leur Activation.")}
+else h+=P("Les Alliés sont contrôlés par les joueurs.");
+h+=(CB.last||"")+"<p>"+B("✓ Validé",()=>cbNext(),"pri")+"</p>"}
+else h+=P("Tout le monde a joué.")+"<p>"+B("⏭ Fin du tour : piste évènement",()=>cbEndT(),"pri")+"</p>";
+h+="<p style='margin:8px 0 0'>"+B("✎ Modifier l’ordre",()=>{CB.edit=!CB.edit;cbP()})+"</p>";
+if(CB.edit)h+="<div><small>Pour un Évènement ou un talent qui change l’ordre :</small>"+CB.ord.map((e,i)=>i>=CB.oi?"<div>"+lab(e)+" "+B("↑",()=>cbMv(i,-1))+B("↓",()=>cbMv(i,1))+"</div>":"").join("")+"</div>"}
+const mk=Object.keys(CB.mon||{}).filter(k=>k!="Monstres");
+if(mk.length)h+="<p style='margin:8px 0 0'><small>Monstres en jeu (décochez un type entièrement vaincu) :</small> "+mk.map(k=>"<label class=tag><input type=checkbox "+(CB.mon[k]?"checked ":"")+"data-n=\""+k.replace(/"/g,"&quot;")+"\" onchange='cbTg(this.dataset.n,this.checked)'> "+k+"</label>").join(" ")+"</p>";
+h+="<p style='margin:8px 0 0'>"+B("📋 Mise en place",()=>mp(CB.setup||"","⚔ Mode Combat · mise en place"))+" "+B("✔ Tous les Monstres sont vaincus",()=>cbEnd())+"</p>";
+mp(h,"⚔ Combat · Tour "+tn)}
+window.cbP=cbP;
+function vCbTurn(){cbStart()}
 function cbEnd(h){const a=CB&&CB.after;CB=null;out(P("<b>Mode Combat terminé.</b> Continuez votre Voyage en effectuant une Phase de Voyage.")+(a?a():""))}
 function cbFlee(t){CB=null;return P(t)}
 const CE={2:()=>P("<b>Renforts !</b>")+vMat(),
@@ -7828,7 +7849,7 @@ function vR(){const o=$$("vyo");if(!o)return;try{aSkin(o)}catch(e){}
 if(!V.intro){o.innerHTML="<section><div style='display:flex;justify-content:space-between;align-items:center'><h2 style='margin:0'>🧭 Mode Voyage</h2><span><button onclick='vClose()'>↩ Retour</button> <button onclick='vSkip()'>⏭ Passer</button></span></div>"+VINTRO+"<p style='text-align:center'><button class=pri style='font-size:1.1em;padding:8px 16px' onclick='vGo()'>▶ Commencer le Voyage</button></p></section>";return}
 if(!V.st){o.innerHTML="<section><div style='display:flex;justify-content:space-between;align-items:center'><h2 style='margin:0'>🧭 Mode Voyage</h2><span><button onclick='vIntro()'>↩ Retour</button> <button onclick='vSkip()'>⏭ Passer</button></span></div>"+VSTART+"<p style='text-align:center'><button class=pri style='font-size:1.1em;padding:8px 16px' onclick='vGo2()'>▶ C’est fait, commencer</button> <button onclick='vGo2(1)'>J’ai déjà un Voyage en cours</button></p></section>";return}
 o.innerHTML="<section><div style='display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap'><h2 style='margin:0'>🧭 Mode Voyage</h2><span><button onclick='vIntro()'>📜 Intro</button> <button onclick='vRules()'>ℹ️ Règles</button> <button onclick='vClose()'>✕ Fermer</button></span></div>"
-+"<div style='margin:6px 0'><button class=pri onclick='vSetup()' style='margin:2px'>📜 Mise en place d’un Voyage</button></div><div id=vyt></div><div id=vys></div>"
++(CB?"<div style='margin:6px 0'><button class=pri onclick='cbP()' style='margin:2px'>⚔ Reprendre le combat en cours</button></div>":"")+"<div style='margin:6px 0'><button class=pri onclick='vSetup()' style='margin:2px'>📜 Mise en place d’un Voyage</button></div><div id=vyt></div><div id=vys></div>"
 +"</section>"
 +"<section><h3 style='margin:4px 0'>Phase de Voyage</h3><div style='margin:4px 0'>"
 +"<button class=pri onclick='vPhase()' style='margin:2px'>▶ Lancer la Phase de Voyage</button></div></section>"
