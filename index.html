@@ -5658,7 +5658,8 @@ const col=(t,ks)=>{const d=bx("flex:1;min-width:150px;padding:6px 8px;border:1px
 const ch=(a,b,ta,tb,cap)=>{const w=bx("margin:2px 0;padding:6px 8px;border-left:4px solid #6a2c91;background:rgba(106,44,145,.1)");const c=bx("margin-bottom:6px");c.innerHTML=cap;w.appendChild(c);const f=bx("display:flex;gap:8px;align-items:center;flex-wrap:wrap");f.appendChild(col(ta,a));const o=bx("font-weight:bold;color:#6a2c91");o.textContent="OU";f.appendChild(o);f.appendChild(col(tb,b));w.appendChild(f);return w};
 const T=bx("margin-top:8px");T.className="jdT";
 T.appendChild(mk(1));T.appendChild(ar());T.appendChild(ch([2],[3],"","","⚠️ Après la Quête 1 : <b>une seule</b> des deux quêtes."));T.appendChild(ar());T.appendChild(mk(4));T.appendChild(ar());T.appendChild(mk(5));T.appendChild(ar());
-T.appendChild(ch([6],[7,8],"Branche A","Branche B","⚠️ Après la Quête 5 : <b>une seule</b> branche. La Quête 6 mène directement à la 9 ; la Quête 7 mène à la 8, puis à la 9."));T.appendChild(ar());T.appendChild(mk(9));
+T.appendChild(ch([6],[7,8],"Branche A","Branche B","⚠️ Après la Quête 5 : <b>une seule</b> branche. La Quête 6 mène directement à la 9 ; la Quête 7 mène à la 8, puis à la 9."));T.appendChild(ar());T.appendChild(mk(9));T.appendChild(ar());T.appendChild(mk(10));T.appendChild(ar());
+{const w=bx("margin:2px 0;padding:6px 8px;border-left:4px solid #6a2c91;background:rgba(106,44,145,.1)");const c=bx("margin-bottom:6px");c.innerHTML="⚠️ Après la Quête 10 : <b>une seule</b> des trois quêtes, selon la carte choisie à la fin de la quête 10.";w.appendChild(c);const f=bx("display:flex;gap:8px;align-items:center;flex-wrap:wrap");[["1re carte : la fermeture de la fissure",11],["2e carte : la guérison de l’infestation",12],["3e carte : la fermeture de la fissure et la guérison de l’infestation",13]].forEach((x,i)=>{if(i){const o=bx("font-weight:bold;color:#6a2c91");o.textContent="OU";f.appendChild(o)}f.appendChild(col(x[0],[x[1]]))});w.appendChild(f);T.appendChild(w)}
 Object.keys(LB).forEach(k=>{if(!used[k]){T.appendChild(ar());T.appendChild(mk(+k))}});
 q.appendChild(T)}}return r}}
 
@@ -9377,6 +9378,72 @@ window.terrTxt=function(k){const d=TK[k]||TK.j;return "<p>🌿 "+"Ce lieu est "+
 const TERQ=[101,104,105,107,108,110,111,112,113];window.terrPick=function(){const n=((QQ[S.q]&&QQ[S.q].sl)||[]).map(x=>String(x&&x[0])).join("|");const sp=/Araign|Blightcrawler|Spider/i.test(n),li=/Skink|Saurus|Kroxigor|Raptor|Pteranodon|Lizard|Lézard/i.test(n);let w=sp&&!li?{w:.6,j:.25,s:.15}:li&&!sp?{j:.4,s:.4,w:.2}:sp&&li?{w:.4,j:.3,s:.3}:{j:.4,s:.3,w:.3};if(S.q==107)w={j:.5,s:.5};let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){r-=w[k];if(r<=0)return k}return "j"};
 {const _l=log;log=function(t,h){try{if(typeof h=="string"&&C_==10&&S&&TERQ.includes(S.q)&&/^(Nouvelle pièce|Nouveau couloir|New room|New corridor)$/.test(String(t))&&!/inond|flood/i.test(h)&&Math.random()<0.3){h=h+window.terrTxt(window.terrPick())}}catch(e){}return _l.apply(this,arguments)}}
 }
+/* ===== Interface : escalier mis en avant, menu quête 11, grille héros/mercenaires ===== */
+{
+const ST={"b": "⬇️ Tous les héros ont franchi l’escalier / l’ouverture — passer à la nouvelle mise en place", "h": "Quête 11 — une seule des trois", "s": "Choisissez la quête 11 selon la carte choisie à la fin de la quête 10.", "n": ["1re carte : la fermeture de la fissure", "2e carte : la guérison de l’infestation", "3e carte : la fermeture de la fissure et la guérison de l’infestation"]};
+const SK={111:["hg111O",()=>S.q111],112:["hg112O",()=>S.q112],113:["hg113O",()=>S.q113]};
+const _R=R;R=function(){try{const e=SK[S&&S.q];if(e&&S.pend){const q=e[1]()||{},has=S.pend.some(x=>/Escalier de la cour|Courtyard Staircase|Ouverture dans le sol|Opening in the Floor/i.test(x));
+S.fx=(S.fx||[]).filter(f=>!f._st);if(has&&!q.ph&&!q.end)S.fx.unshift({t:"<button class=pri style='font-size:1.05em;padding:8px 14px' onclick=\""+e[0]+"()\">"+ST.b+"</button>",p:1,_st:1})}}catch(x){}
+const r=_R.apply(this,arguments);try{document.querySelectorAll("#pend button").forEach(b=>{if(/Escalier de la cour|Courtyard Staircase|Ouverture dans le sol|Opening in the Floor/i.test(b.dataset.n||"")){const e=SK[S&&S.q],q=e?(e[1]()||{}):{};if(!q.ph)b.style.cssText+=";background:#e8a33d;color:#111;border-color:#e8a33d;font-weight:700;font-size:1.08em;padding:8px 16px;box-shadow:0 0 0 2px #e8a33d55"}})}catch(x){}return r};
+const st=document.createElement("style");st.textContent=`
+#hr,#ms{width:100%;flex:1 1 100%;box-sizing:border-box}
+#hr{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;align-items:stretch}
+#hr>div{grid-column:1/-1}
+#hr label.tag{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;min-height:46px;font-size:15px;border-radius:12px;box-sizing:border-box}
+#ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;align-items:stretch}
+#ms>p{grid-column:1/-1}
+#ms label.tag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;padding:8px 12px;font-size:15px;border-radius:12px;box-sizing:border-box;align-content:flex-start}
+#ms label.tag button{order:1;margin-left:auto;min-width:44px;min-height:34px;padding:2px 12px!important}
+#ms label.tag .mst{order:2;flex-basis:100%;margin:0!important;line-height:1.35}
+`;document.head.appendChild(st);
+}
+/* ===== Mise en place : aucune mention des éléments secrets ===== */
+try{(function(){
+const EN=false;
+const T=(f,e)=>EN?e:f;
+const DROP=/^(Couloirs?|Corridors?|Pièces?|Rooms?|Portes? secrètes?|Secret doors?|Pièges|Traps|Mobilier|Furniture|[ÉE]v[eèé]nements?|Piste [ÉE]v|Events?|Matrice|Matrix|Salle centrale|Tunnels|Aberration|Mercenaires neutres|Monstre errant|[A-F])\b/i;
+const MON=/^(Monstres(?: des cartes)?|Monsters|Population)$/i;
+const ROOMREF=/\([A-F]\)|^\s*Mobilier|^\s*Furniture|\b(Pièce|Room|Salle)s? [A-F]\b|Couloirs? spécial|special corridor|Porte secrète spéciale|special secret door/i;
+const rsv=t=>t.replace(/Pièces? [A-F](?:\s*,\s*[A-F])*(?:\s+et\s+[A-F])?/g,"").split(/\s*[,;·]\s*/).filter(x=>x.trim()&&!/^(Exploration|Mobilier|Furniture|Couloirs?|Pièces?|Portes?|Pièges?|Monstres? )|^(et )?[A-G](,? et [A-G])?$|^\(?[A-G]\)?$|cartes de base|Matrice/i.test(x.trim())).join(", ");
+const camp=n=>{n=+n;return (n>=50&&n<80)?Math.floor(n/10):(n>=101&&n<=113)?10:0};
+const clean=(mi,n)=>{
+ const i=mi.lastIndexOf("<br>");let h=i<0?"":mi.slice(0,i+4),l=i<0?mi:mi.slice(i+4);
+ const hasHead=/Cartes physiques/.test(h);
+ h=h.replace(/(•\s*(?:Réserve|Reserve)\s*:\s*)([^<]*)(<br>)/g,(m,a,b,c)=>{const r=rsv(b);return r?a+r.replace(/, /g," · ")+c:""});
+ const seg=l.replace(/\.$/,"").split(" · ");
+ let figs=null,eq=null,po=null,tr=null,res=null,lock=null;const rest=[];
+ seg.forEach(s=>{
+  const m=s.match(/^([^:<]{1,40}?)\s*:\s*([\s\S]*)$/);
+  if(!m){if(s.trim()&&!ROOMREF.test(s)&&!/^<img/.test(s.trim()))rest.push(s);else if(/^<img/.test(s.trim()))rest.push(s);return}
+  const k=m[1].trim(),v=m[2].trim();
+  if(MON.test(k)){const x=v.split(/\.\s+/);figs=x[0].replace(/\s*\([^)]*(Pièce|porte|Mobilier|Room)[^)]*\)/gi,"").split(/\s*,\s*/).map(y=>y.replace(/^[A-E]\s+/,"")).join(", ");if(x[1])rest.push(x.slice(1).join(". "));return}
+  if(/^(Réserve|Reserve)$/i.test(k)){const r=rsv(v);if(r)res=r;return}
+  if(/^(Équipement|Equipment)$/i.test(k)){eq=v;return}
+  if(/^(Potions?)$/i.test(k)){po=v;return}
+  if(/^(Trésors?|Treasures?)$/i.test(k)){tr=v;return}
+  if(/serrure|lock/i.test(k)){lock=v;return}
+  if(DROP.test(k)||ROOMREF.test(s))return;
+  rest.push(s)});
+ const sp=[5,6,7,10].includes(camp(n));
+ const bl=[];
+ const cov=r=>hasHead&&r.test(h);
+ if(!cov(/Équipement|Equipment/i))bl.push(T("Équipement","Equipment")+" : "+(eq||T("piochez 10 cartes au hasard","draw 10 random cards")));
+ if(!cov(/Potion/i))bl.push("Potions : "+(po||T("piochez 10 cartes au hasard","draw 10 random cards")));
+ if(!cov(/Trésor|Treasure/i)){const d=T("toutes les cartes avec l’icône de trésor","all the cards with the treasure icon");
+  bl.push(T("Cartes trésor","Treasure cards")+" : "+(sp?d+T(" + les cartes spécifiques à la campagne"," + the campaign-specific cards"):(tr&&!/paquet « Trésor » de la Campagne/.test(tr)?tr:d)))}
+ if(!cov(/serrure|lock card/i))bl.push(T("Cartes serrures","Lock cards")+" : "+(lock||T("toutes les cartes serrures","all the lock cards")));
+ if(res&&!hasHead)bl.push(T("Réserve","Reserve")+" : "+res);
+ let cards;
+ if(hasHead){cards=h.replace(/(<br>\s*)+$/,"")+(bl.length?"<br>"+bl.map(x=>"• "+x).join("<br>"):"")}
+ else cards="<b>🃏 "+T("Cartes physiques à préparer","Physical cards to prepare")+"</b> <small>("+T("paquets que l’appli ne gère pas","decks the app does not handle")+")</small><br>"+bl.map(x=>"• "+x).join("<br>");
+ let out="";
+ if(figs)out+="<b>🧙 "+T("Figurines nécessaires","Miniatures needed")+"</b> : "+figs+"<br><br>";
+ out+=cards;
+ const r=rest.filter(x=>x.trim());
+ if(r.length)out+="<br><br>"+r.join(" · ")+(/[.!?]$/.test(r[r.length-1])?"":".");
+ return out};
+Object.keys(QQ).forEach(n=>{const q=QQ[n];if(q&&typeof q.mi==="string"&&q.mi&&!q._mic){q.mi=clean(q.mi,n);q._mic=1}});
+})()}catch(e){console.error(e)}
 /* ===== Bouton : mercenaire / allié mort ===== */
 function merUp(){try{let b=document.getElementById("merb");const n=S&&S.mer&&S.mer.length&&S.h&&S.q!=300?S.mer.length:0;if(!n){if(b)b.hidden=true;return}if(!b){b=document.createElement("button");b.id="merb";b.style.cssText="position:fixed;left:8px;bottom:44px;z-index:55;padding:6px 10px";b.onclick=merAsk;document.body.appendChild(b)}b.hidden=false;b.textContent="☠️ Allié mort ("+n+")"}catch(e){}}
 function merAsk(){if(!S||!S.mer||!S.mer.length)return;pop("☠️ Mercenaire mort","<p>Quel Personnage allié est mort ?</p><p>"+S.mer.map(m=>"<button data-n=\""+m.n+"\" onclick='merKill(this.dataset.n)'>"+m.n+"</button>").join(" ")+"</p>");try{$("pop").style.zIndex=60}catch(e){}}
